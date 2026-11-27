@@ -1,0 +1,24 @@
+{
+  "name": "vscode-html-css-ide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web IDE extracted from local vscode source with continuous filename-based HTML/CSS code suggestions",
+  "scripts": {
+    "build:vscode": "node scripts/build-from-vscode.mjs",
+    "start": "node server.mjs",
+    "test": "node tests/suggester.test.mjs"
+  },
+  "dependencies": {
+    "@vscode/codicons": "^0.0.46-51",
+    "@vscode/diff": "0.0.2-145",
+    "esbuild": "^0.25.0",
+    "semver": "^7.7.1",
+    "trusted-types": "^2.0.0",
+    "vscode-css-languageservice": "^7.0.0-next.2",
+    "@vscode/emmet-helper": "^2.8.8",
+    "vscode-html-languageservice": "^6.0.0-next.2",
+    "vscode-languageserver-textdocument": "^1.0.14",
+    "vscode-uri": "^3.2.0"
+  }
+}

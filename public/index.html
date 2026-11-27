@@ -51,9 +51,35 @@
           <button type="button" id="btn-format" class="tb-btn" title="Định dạng HTML/CSS (Shift+Alt+F)">
             <span>Format</span>
           </button>
-          <button type="button" id="btn-save" class="tb-btn" title="Lưu file (Ctrl+S)">
-            <span>Lưu</span>
-          </button>
+          <div class="tb-split" id="save-split">
+            <button type="button" id="btn-save" class="tb-btn" title="Lưu code và tải file đang mở về máy">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1h9.5L14 3.5V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V1zm2 1v4h6V2H4zm1 7v5h6V9H5zm8-5.1L11.1 2H11v5H3V2H3v12h10V3.9z"/></svg>
+              <span>Lưu</span>
+            </button>
+            <button type="button" id="btn-save-more" class="tb-btn tb-split-caret" title="Tùy chọn lưu &amp; tải code về máy" aria-haspopup="menu" aria-expanded="false" aria-controls="save-menu">
+              <span aria-hidden="true">&#9662;</span>
+              <span class="sr-only">Mở menu lưu và tải về máy</span>
+            </button>
+            <div id="save-menu" class="tb-dropdown-menu" role="menu" aria-label="Tùy chọn lưu và tải code" hidden>
+              <button type="button" class="tb-menu-item" role="menuitem" data-save-action="download-current">
+                <span>Tải file đang mở về máy</span>
+                <span class="tb-menu-hint">1 file</span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-save-action="save-as">
+                <span>Chọn thư mục lưu trên máy...</span>
+                <span class="tb-menu-hint">Save As</span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-save-action="download-zip">
+                <span>Tải toàn bộ code (.zip)</span>
+                <span class="tb-menu-hint">ZIP</span>
+              </button>
+              <hr class="tb-menu-sep" />
+              <button type="button" class="tb-menu-item" role="menuitem" data-save-action="save-workspace">
+                <span>Chỉ lưu trong IDE</span>
+                <span class="tb-menu-hint">Ctrl+S</span>
+              </button>
+            </div>
+          </div>
           <button type="button" id="btn-toggle-preview" class="tb-btn" aria-pressed="true" title="Bật/tắt Live Preview">
             <span>Live Preview</span>
           </button>
@@ -162,6 +188,7 @@
       <div class="status-left">
         <span id="status-problems" class="status-item">0 lỗi • 0 cảnh báo</span>
         <span id="status-partner" class="status-item">Liên kết: —</span>
+        <span id="status-save" class="status-item status-save"></span>
       </div>
       <div class="status-right">
         <span id="status-cursor" class="status-item">Ln 1, Col 1</span>

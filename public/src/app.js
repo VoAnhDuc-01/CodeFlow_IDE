@@ -1,6 +1,11 @@
 import { initializeVscodeCore, validateModelDiagnostics, tryHtmlAutoCloseTag } from './vscode-services.js';
 import { computeContinuousSuggestion, buildCssRuleForSymbol, analyzeFileName, findPartnerFile } from './filename-suggester.js';
 import { createWorkspaceStore } from './workspace-store.js';
+import {
+	downloadSingleCodeFile,
+	downloadAllCodeFilesZip,
+	saveFileWithPickerOrDownload,
+} from './file-export.js';
 
 const workspaceStore = createWorkspaceStore();
 
@@ -48,9 +53,18 @@ function loadEditorConfig() {
 	}
 }
 
+let statusClearTimer = null;
 function announceStatus(msg) {
 	const el = document.getElementById('live-status');
 	if (el) el.textContent = msg;
+	const barEl = document.getElementById('status-save');
+	if (barEl) {
+		barEl.textContent = msg;
+		clearTimeout(statusClearTimer);
+		statusClearTimer = setTimeout(() => {
+			barEl.textContent = '';
+		}, 4500);
+	}
 }
 
 function getLangFromPath(filePath) {
@@ -358,7 +372,7 @@ function openFile(filePath) {
 	triggerInlineGhostText();
 }
 
-async function saveFile(filePath = state.activePath) {
+async function saveFile(filePath = state.activePath, { download = false, saveAs = false } = {}) {
 	if (!filePath) return;
 	const entry = getFileEntry(filePath);
 	if (!entry) return;
@@ -369,8 +383,50 @@ async function saveFile(filePath = state.activePath) {
 		entry.dirty = false;
 		renderTabs();
 		renderFileTree();
+	}
+
+	if (saveAs) {
+		const res = await saveFileWithPickerOrDownload({ filePath: entry.path, content });
+		if (res.method === 'picker') {
+			announceStatus(`Đã lưu ${res.fileName} vào máy`);
+		} else if (res.method === 'download') {
+			announceStatus(`Đã lưu code & tải về ${res.fileName}`);
+		} else {
+			announceStatus('Đã hủy chọn nơi lưu');
+		}
+		return;
+	}
+
+	if (download) {
+		const fileName = downloadSingleCodeFile(entry.path, content);
+		announceStatus(`Đã lưu code & tải về ${fileName}`);
+		return;
+	}
+
+	if (ok) {
 		announceStatus(`Đã lưu ${entry.name}`);
 	}
+}
+
+async function saveAndDownloadProjectZip() {
+	const liveFiles = [];
+	for (const entry of state.files) {
+		const content = entry.model ? entry.model.getValue() : (entry.content || '');
+		entry.content = content;
+		if (entry.dirty) {
+			await workspaceStore.saveFile(entry.path, content);
+			entry.dirty = false;
+		}
+		liveFiles.push({ path: entry.path, content });
+	}
+	renderTabs();
+	renderFileTree();
+	if (!liveFiles.length) {
+		announceStatus('Chưa có file nào để tải');
+		return;
+	}
+	const zipName = downloadAllCodeFilesZip(liveFiles, 'codeflow-project.zip');
+	announceStatus(`Đã lưu và tải ${liveFiles.length} file (${zipName})`);
 }
 
 async function createAndOpenFile(filePath, initialContent = '') {
@@ -1019,7 +1075,46 @@ async function bootstrap() {
 		state.editor?.getAction('editor.action.formatDocument')?.run();
 		announceStatus('Đã định dạng code');
 	});
-	document.getElementById('btn-save').addEventListener('click', () => saveFile());
+	document.getElementById('btn-save').addEventListener('click', () => saveFile(state.activePath, { download: true }));
+
+	const saveSplit = document.getElementById('save-split');
+	const saveMoreBtn = document.getElementById('btn-save-more');
+	const saveMenu = document.getElementById('save-menu');
+	const setSaveMenuOpen = open => {
+		if (!saveMenu || !saveMoreBtn) return;
+		saveMenu.hidden = !open;
+		saveMoreBtn.setAttribute('aria-expanded', String(open));
+	};
+	saveMoreBtn?.addEventListener('click', event => {
+		event.stopPropagation();
+		setSaveMenuOpen(saveMenu.hidden);
+	});
+	saveMenu?.addEventListener('click', async event => {
+		const item = event.target.closest('[data-save-action]');
+		if (!item) return;
+		const action = item.dataset.saveAction;
+		setSaveMenuOpen(false);
+		if (action === 'download-current') {
+			await saveFile(state.activePath, { download: true });
+		} else if (action === 'save-as') {
+			await saveFile(state.activePath, { saveAs: true });
+		} else if (action === 'download-zip') {
+			await saveAndDownloadProjectZip();
+		} else if (action === 'save-workspace') {
+			await saveFile(state.activePath, { download: false });
+		}
+	});
+	document.addEventListener('pointerdown', event => {
+		if (saveMenu && !saveMenu.hidden && saveSplit && !saveSplit.contains(event.target)) {
+			setSaveMenuOpen(false);
+		}
+	});
+	document.addEventListener('keydown', event => {
+		if (event.key === 'Escape' && saveMenu && !saveMenu.hidden) {
+			setSaveMenuOpen(false);
+			saveMoreBtn?.focus();
+		}
+	});
 
 	const togglePreviewBtn = document.getElementById('btn-toggle-preview');
 	togglePreviewBtn.addEventListener('click', () => {
