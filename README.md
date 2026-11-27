@@ -1,4 +1,7 @@
- CodeFlow IDE (VS Code Core + Gợi ý code liên tục theo tên file HTML, CSS)
+### CodeFlow IDE (VS Code Core + Gợi ý code liên tục theo tên file HTML, CSS)
+
+IDE soạn thảo HTML/CSS nhẹ, xây dựng trực tiếp từ mã nguồn [vscode](https://github.com/microsoft/vscode) với tính năng **gợi ý code liên tục theo tên file** và **Live Preview**.
+ 
 | STT | Mã nhóm (`id`) | Tên hiển thị | Từ khóa tên file tiêu biểu |
 | :-: | :--- | :--- | :--- |
 | 1 | `storefront` | Trang chủ Thời trang / Fashion Storefront (Shop1) | `storefront`, `shop-home`, `fashion-store`, `male-fashion`, `lookbook`, `shop1`, `boutique` |
